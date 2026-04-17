@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Stacha + Claude Sonnet 4.6 (Anthropic)" />
+  <title>Vinyl Revival — Svět vinylových desek</title>
+ 
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Crimson+Pro:wght@300;400;600&display=swap" rel="stylesheet" />
+ 
+  <style>
+    /* ── RESET & VARIABLES ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    /* Skryjeme samotný checkbox, aby nepřekážel */
+.toggle-checkbox {
+  display: none;
+}
+
+/* Výchozí stav textu - schovaný */
+.acc-content-target {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease-out;
+  opacity: 0;
+}
+
+/* Stav, když je checkbox zaškrtnutý (po kliku na label) */
+.toggle-checkbox:checked ~ .acc-content-target {
+  max-height: 200px; /* Nastav dostatečnou výšku pro tvůj text */
+  opacity: 1;
+  padding-bottom: 2rem;
+}
+
+/* Bonus: Otočení ikonky plus na mínus nebo rotace */
+.toggle-checkbox:checked ~ .acc-trigger .acc-icon {
+  transform: rotate(45deg);
+  color: var(--gold-light);
+}
+    :root {
+      --burgundy:   #3B0A1F;
+      --wine:       #6B1A35;
+      --gold:       #C9913A;
+      --gold-light: #E8B96A;
+      --cream:      #F7EDD8;
+      --parchment:  #EDD9B0;
+      --black:      #0D0007;
+      --charcoal:   #1C0A14;
+      --warm-white: #FBF5EC;
+ 
+      --ff-display: 'Playfair Display', Georgia, serif;
+      --ff-body:    'Crimson Pro', Georgia, serif;
+    }
+ 
+    html { scroll-behavior: smooth; }
+ 
+    body {
+      background-color: var(--black);
+      color: var(--cream);
+      font-family: var(--ff-body);
+      font-size: 1.1rem;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+ 
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+ 
+    /* ── TOP NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 3rem;
+      background: linear-gradient(180deg, rgba(13,0,7,0.97) 0%, rgba(13,0,7,0) 100%);
+      backdrop-filter: blur(4px);
+    }
+ 
+    .nav-logo {
+      font-family: var(--ff-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+    }
+ 
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+ 
+    .nav-links a {
+      color: var(--cream);
+      text-decoration: none;
+      font-family: var(--ff-body);
+      font-weight: 300;
+      font-size: 0.95rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      position: relative;
+      padding-bottom: 3px;
+      transition: color 0.3s;
+    }
+ 
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 1px;
+      background: var(--gold);
+      transition: width 0.3s;
+    }
+ 
+    .nav-links a:hover { color: var(--gold-light); }
+    .nav-links a:hover::after { width: 100%; }
+ 
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      background-image: url('https://images.unsplash.com/photo-1619983081563-430f63602796?w=1600&q=80');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+ 
+    #hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center,
+        rgba(13,0,7,0.55) 0%,
+        rgba(13,0,7,0.88) 70%,
+        rgba(13,0,7,0.97) 100%);
+    }
+ 
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 820px;
+      padding: 2rem;
+      animation: fadeUp 1.2s ease both;
+    }
+ 
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+ 
+    .hero-eyebrow {
+      font-family: var(--ff-body);
+      font-weight: 300;
+      font-size: 0.85rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.2rem;
+    }
+ 
+    h1 {
+      font-family: var(--ff-display);
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--warm-white);
+      margin-bottom: 0.4rem;
+    }
+ 
+    h1 em {
+      font-style: italic;
+      color: var(--gold-light);
+    }
+ 
+    .hero-subtitle {
+      font-family: var(--ff-display);
+      font-style: italic;
+      font-size: 1.3rem;
+      color: var(--parchment);
+      opacity: 0.85;
+      margin-bottom: 2.5rem;
+    }
+ 
+    .hero-cta {
+      display: inline-flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+ 
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      font-family: var(--ff-body);
+      font-weight: 600;
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.85rem 2.2rem;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      transition: all 0.3s;
+    }
+ 
+    .btn:hover {
+      background: var(--gold);
+      color: var(--black);
+    }
+ 
+    .btn-solid {
+      background: var(--gold);
+      color: var(--black);
+    }
+ 
+    .btn-solid:hover {
+      background: var(--gold-light);
+      border-color: var(--gold-light);
+    }
+ 
+    /* ── DIVIDER ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      max-width: 200px;
+      margin: 3rem auto;
+    }
+ 
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--gold);
+      opacity: 0.4;
+    }
+ 
+    .divider-diamond {
+      width: 8px; height: 8px;
+      background: var(--gold);
+      transform: rotate(45deg);
+    }
+ 
+    /* ── SECTION BASE ── */
+    section {
+      padding: 7rem 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+ 
+    .section-label {
+      font-family: var(--ff-body);
+      font-weight: 300;
+      font-size: 0.78rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.7rem;
+    }
+ 
+    h2 {
+      font-family: var(--ff-display);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      color: var(--warm-white);
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+    }
+ 
+    h3 {
+      font-family: var(--ff-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 0.8rem;
+    }
+ 
+    p {
+      color: var(--parchment);
+      font-weight: 300;
+      max-width: 65ch;
+    }
+ 
+    .back-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 3rem;
+      color: var(--gold);
+      text-decoration: none;
+      font-family: var(--ff-body);
+      font-weight: 300;
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s;
+    }
+ 
+    .back-top:hover { border-bottom-color: var(--gold); }
+ 
+    .back-top::before { content: '↑ '; }
+ 
+    /* ── SECTION SEPARATORS ── */
+    .section-sep {
+      border: none;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--wine), transparent);
+      margin: 0 2rem;
+    }
+ 
+    /* ══ HISTORY SECTION ══ */
+    #history { background: none; }
+ 
+    .history-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      margin-top: 2.5rem;
+    }
+ 
+    .history-img-wrap {
+      position: relative;
+    }
+ 
+    .history-img-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -14px;
+      border: 1px solid var(--gold);
+      opacity: 0.3;
+      pointer-events: none;
+    }
+ 
+    .history-img-wrap img {
+      width: 100%;
+      height: 380px;
+      object-fit: cover;
+      display: block;
+      filter: sepia(20%) contrast(1.05);
+    }
+ 
+    .history-text { display: flex; flex-direction: column; gap: 1.2rem; }
+ 
+    .history-text p { max-width: none; }
+ 
+    .timeline {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+ 
+    .timeline-item {
+      display: flex;
+      gap: 1.5rem;
+      padding: 1rem 0;
+      border-left: 1px solid var(--wine);
+      padding-left: 1.5rem;
+      position: relative;
+    }
+ 
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -4px; top: 1.3rem;
+      width: 7px; height: 7px;
+      background: var(--gold);
+      border-radius: 50%;
+    }
+ 
+    .timeline-year {
+      font-family: var(--ff-display);
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 0.95rem;
+      white-space: nowrap;
+      min-width: 50px;
+    }
+ 
+    .timeline-desc { font-size: 0.95rem; color: var(--parchment); opacity: 0.85; }
+ 
+    /* ══ COLLECTION / GALLERY SECTION ══ */
+    #collection {
+      background: linear-gradient(180deg, transparent 0%, rgba(59,10,31,0.15) 50%, transparent 100%);
+    }
+ 
+    .gallery-intro { margin-bottom: 3rem; }
+ 
+    /* Card Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+ 
+    .album-card {
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+      border: 1px solid rgba(201,145,58,0.2);
+      transition: border-color 0.3s;
+    }
+ 
+    .album-card:hover { border-color: var(--gold); }
+ 
+    .album-card img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease, filter 0.4s;
+      filter: saturate(0.8) contrast(1.05);
+    }
+ 
+    .album-card:hover img { transform: scale(1.07); filter: saturate(1.1) contrast(1.05); }
+ 
+    .album-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(13,0,7,0.92) 0%, rgba(13,0,7,0.0) 55%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.5rem;
+      opacity: 0;
+      transition: opacity 0.35s;
+    }
+ 
+    .album-card:hover .album-overlay { opacity: 1; }
+ 
+    .album-overlay h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.3rem;
+    }
+ 
+    .album-overlay p {
+      font-size: 0.85rem;
+      color: var(--parchment);
+      opacity: 0.8;
+      max-width: none;
+    }
+ 
+    .album-year {
+      font-family: var(--ff-body);
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+ 
+    /* ══ ACCORDION / GENRES ══ */
+    #artists {
+      background: none;
+    }
+ 
+    .accordion { margin-top: 2.5rem; }
+ 
+    .acc-item {
+      border-top: 1px solid rgba(201,145,58,0.25);
+      
+    }
+ 
+    .acc-item:last-child { border-bottom: 1px solid rgba(201,145,58,0.25); }
+ 
+    .acc-trigger {
+      width: 100%;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 0;
+      text-align: left;
+      gap: 1rem;
+    }
+ 
+    .acc-title {
+      font-family: var(--ff-display);
+      font-size: 1.25rem;
+      color: var(--warm-white);
+      font-weight: 700;
+      transition: color 0.2s;
+    }
+ 
+    .acc-trigger:hover .acc-title { color: var(--gold-light); }
+ 
+    .acc-icon {
+      width: 28px; height: 28px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--gold);
+      font-size: 1.1rem;
+      .acc-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .acc-content-inner {
+      padding-bottom: 2rem;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .history-grid, .gallery-grid, .acc-content-inner {
+        grid-template-columns: 1fr;
+      }
+      nav { padding: 1rem; }
+      .nav-links { display: none; } /* Simplified for brevity */
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="#" class="nav-logo">VINYL REVIVAL</a>
+    <ul class="nav-links">
+      <li><a href="#history">Historie</a></li>
+      <li><a href="#collection">Kolekce</a></li>
+      <li><a href="#genres">Žánry</a></li>
+      <li><a href="#footer">Kontakt</a></li>
+    </ul>
+  </nav>
+
+  <header id="hero">
+    <div class="hero-content">
+      <p class="hero-eyebrow">The Analog Experience</p>
+      <h1>Zvuk, který <em>dýchá</em></h1>
+      <p class="hero-subtitle">Objevte hloubku a rituál vinylové kultury v digitální éře.</p>
+      <div class="hero-cta">
+        <a href="#collection" class="btn btn-solid">Prohlížet galerii</a>
+        <a href="#history" class="btn">Náš příběh</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="history">
+    <p class="section-label">Odkaz drážek</p>
+    <h2>Zlatá éra audia</h2>
+    <div class="history-grid">
+      <div class="history-img-wrap">
+        <img src="https://auction-team.de/wp-content/uploads/2023/02/51389.jpg" alt="Vintage gramofon">
+      </div>
+      <div class="history-text">
+        <p>Vinyl není jen o hudbě; je to o hmatatelném spojení s umělcem. Každé prasknutí a šum vypráví příběh času a techniky, kterou digitální formáty nikdy plně nenahradí.</p>
+        <div class="timeline">
+          <div class="timeline-item">
+            <span class="timeline-year">1948</span>
+            <span class="timeline-desc">Columbia Records představuje první dlouhohrající desku (LP).</span>
+          </div>
+          <div class="timeline-item">
+            <span class="timeline-year">1970</span>
+            <span class="timeline-desc">Vrchol popularity a vznik ikonických obalů alb.</span>
+          </div>
+          <div class="timeline-item">
+            <span class="timeline-year">2024</span>
+            <span class="timeline-desc">Vinyl překonává prodeje CD po celém světě.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-sep">
+
+  <section id="collection">
+    <p class="section-label">Kurátorský výběr</p>
+    <h2>Ikony na černém zlatě</h2>
+    <div class="gallery-grid">
+      <div class="album-card">
+        <img src="https://i.discogs.com/pclziBpOnCluBjYe4SW0mBsQyId1ic7NVVoMUraIkc8/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTU0MjQ4/ODMtMTM5MzAyNjE5/OS0xMDAyLmpwZWc.jpeg" alt="Album 1">
+        <div class="album-overlay">
+          <span class="album-year">1973</span>
+          <h3>Dark Side of the Moon</h3>
+          <p>Pink Floyd</p>
+        </div>
+      </div>
+      <div class="album-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/The_Beatles_Abbey_Road_album_cover.jpg/1280px-The_Beatles_Abbey_Road_album_cover.jpg" alt="Album 2">
+        <div class="album-overlay">
+          <span class="album-year">1969</span>
+          <h3>Abbey Road</h3>
+          <p>The Beatles</p>
+        </div>
+      </div>
+      <div class="album-card">
+        <img src="https://groundzero.fr/wp-content/uploads/2013/03/16279-FLEETWOOD-MAC-RUMOURS-LP.jpg" alt="Album 3">
+        <div class="album-overlay">
+          <span class="album-year">1977</span>
+          <h3>Rumours</h3>
+          <p>Fleetwood Mac</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="genres">
+    <p class="section-label">Žánrové spektrum</p>
+    <h2>Podle čeho vybírat?</h2>
+    <div class="accordion">
+        <div class="acc-item">
+            <input type="checkbox" id="rock-toggle" class="toggle-checkbox">
+            
+            <label for="rock-toggle" class="acc-trigger">
+              <span class="acc-title">Classic Rock & Psych</span>
+              <span class="acc-icon">+</span>
+            </label>
+          
+            <div class="acc-content-target">
+              <div class="acc-content-inner">
+                <p>Základ každé sbírky. Syrový zvuk kytar a experimentální kompozice, které nejlépe vyniknou na kvalitním analogovém systému.</p>
+              </div>
+            </div>
+          </div>
+          <div class="acc-item">
+            <input type="checkbox" id="jazz-toggle" class="toggle-checkbox">
+            
+            <label for="jazz-toggle" class="acc-trigger">
+              <span class="acc-title">Jazz & Soul Essentials</span>
+              <span class="acc-icon">+</span>
+            </label>
+          
+            <div class="acc-content-target">
+              <div class="acc-content-inner">
+                <p>Teplo saxofonu a hloubka kontrabasu. Jazz na vinylu nabízí prostorový zážitek, jako byste seděli přímo v klubu. Tyto desky jsou raritami, které sběratelé hledají pro jejich dokonalý analogový mastering.</p>
+              </div>
+            </div>
+          </div>
+    </div>
+  </section>
+
+  <footer id="footer" style="padding: 5rem 2rem; background: var(--charcoal); text-align: center;">
+    <div class="divider"><div class="divider-diamond"></div></div>
+    <h2 style="font-size: 1.5rem; color: var(--gold);">Vinyl Revival</h2>
+    <p style="margin: 1rem auto; opacity: 0.6;">Praha, Česká republika — Sběratelská vášeň od roku 2026</p>
+    <a href="#" class="back-top">Zpět nahoru</a>
+  </footer>
+
+  <script>
+    // Accordion Logic
+    document.querySelectorAll('.acc-trigger').forEach(trigger => {
+      trigger.addEventListener('click', () => {
+        const content = trigger.nextElementSibling;
+        const icon = trigger.querySelector('.acc-icon');
+        
+        // Close others
+        document.querySelectorAll('.acc-content').forEach(other => {
+          if (other !== content) {
+            other.style.maxHeight = null;
+            other.previousElementSibling.querySelector('.acc-icon').textContent = '+';
+          }
+        });
+
+        // Toggle current
+        if (content.style.maxHeight) {
+          content.style.maxHeight = null;
+          icon.textContent = '+';
+        } else {
+          content.style.maxHeight = content.scrollHeight + "px";
+          icon.textContent = '−';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
